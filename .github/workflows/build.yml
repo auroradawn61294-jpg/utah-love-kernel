@@ -11,8 +11,8 @@ jobs:
         run: git clone --depth 1 -b android-16-release-w1wn36.18-114 https://github.com/MotorolaMobilityLLC/kernel-mtk.git kernel
       - name: clang r450784e
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 clang-prebuilt || true
-          cd clang-prebuilt && git sparse-checkout set clang-r450784e && git checkout origin/main -- clang-r450784e || true
+          git clone --depth 1 -b android13-release --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 clang-prebuilt
+          cd clang-prebuilt && git sparse-checkout set clang-r450784d && ls clang-r450784d/bin/clang
           ls
       - name: patch selinux permissive
         run: |
@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p out && cp stock114.config out/.config
           cd kernel
-          export PATH=$GITHUB_WORKSPACE/clang-prebuilt/clang-r450784e/bin:$PATH
+          export PATH=$GITHUB_WORKSPACE/clang-prebuilt/clang-r450784d/bin:$PATH
           ARCH=arm64 LLVM=1 LLVM_IAS=1 make O=../out olddefconfig
           scripts/kconfig/merge_config.sh -m -O ../out ../out/.config ../linux-permissive.fragment || true
           scripts/config --file ../out/.config --set-str LOCALVERSION '-android13-8-00034-g07e392586056-ab15935128' -d LOCALVERSION_AUTO -d TRIM_UNUSED_KSYMS --set-str UNUSED_KSYMS_WHITELIST ''
@@ -35,7 +35,7 @@ jobs:
       - name: build
         run: |
           cd kernel
-          export PATH=$GITHUB_WORKSPACE/clang-prebuilt/clang-r450784e/bin:$PATH
+          export PATH=$GITHUB_WORKSPACE/clang-prebuilt/clang-r450784d/bin:$PATH
           ARCH=arm64 LLVM=1 LLVM_IAS=1 make O=../out -j$(nproc) Image.gz modules
           cat ../out/include/config/kernel.release
       - uses: actions/upload-artifact@v4
